@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+<script>
+(() => {
+	const get = window.fetch, ver = {"index.wasm": "ff9a6dd12862", "index.pck.1": "dc84a3b4e387", "index.pck.2": "5e2af36eb69d", "korch.mp4": "c89e72f8e8cf", "intro.mp4": "3000fa948f9f"}, parts = ["index.pck.1", "index.pck.2"];
+	globalThis.bloodyardVer = parts.map((p) => ver[p]).join(''); // вдвоём играют только одинаковые сборки
+	const one = (what, how) => get.call(window, ver[what] ? what + '?v=' + ver[what] : what, how);
+	window.fetch = (what, how) => what !== 'index.pck' ? one(what, how) : Promise.all(parts.map((p) => one(p, how))).then((all) => {
+		const bad = all.find((r) => !r.ok);
+		if (bad) return bad;
+		const left = all.map((r) => r.body.getReader());
+		return new Response(new ReadableStream({
+			async pull(out) {
+				while (left.length) {
+					const { done, value } = await left[0].read();
+					if (!done) return out.enqueue(value);
+					left.shift();
+				}
+				out.close();
+			},
+		}), { headers: { 'Content-Type': 'application/octet-stream' } });
+	});
+})();
+</script>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Bloodyard</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #120504;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<meta name='robots' content='noindex'>
+<style>
+/* Экран загрузки: афиша целиком, по бокам её же размытое зарево. Картинку game/web/zagruzka.webp и шрифт кладёт build_web.sh. */
+@font-face { font-family: Zagruzka; src: url(zagruzka.ttf?v=bc0abcc660bd); }
+#status { background: #120504; overflow: hidden; justify-content: flex-end; }
+#status::before, #status::after { content: ''; position: absolute; }
+#status::before { inset: -8vmax; background: linear-gradient(#1a0604, transparent 45% 60%, #0a0302 90%), url(zagruzka.webp?v=f6c06a597687) 50% 60% / cover; filter: blur(4vmax) sepia(.7) hue-rotate(-18deg) saturate(2) brightness(.36); }
+#status::after { inset: 0; background: linear-gradient(transparent 70%, rgba(10,3,2,.92) 94%), url(zagruzka.webp?v=f6c06a597687) 50% 0 / auto 100% no-repeat; }
+@media (min-aspect-ratio: 1/1) { #status::after { -webkit-mask: linear-gradient(90deg, transparent calc(50% - 33vh), #000 calc(50% - 25vh) calc(50% + 25vh), transparent calc(50% + 33vh)); mask: linear-gradient(90deg, transparent calc(50% - 33vh), #000 calc(50% - 25vh) calc(50% + 25vh), transparent calc(50% + 33vh)); } }
+@media (max-aspect-ratio: 2/3) { #status::after { background-size: auto, cover; } }
+#status-progress, #zagruzka { z-index: 1; position: relative; bottom: auto; width: min(46vh, 78vw); box-sizing: border-box; }
+#zagruzka { margin: 0 0 1.2vh; font: clamp(14px, 2.5vh, 30px)/1.2 Zagruzka, sans-serif; color: #ffd9a0; text-align: center; text-shadow: 0 .1em 0 #2a0b06, 0 0 .5em #000; }
+#status-progress { -webkit-appearance: none; appearance: none; height: clamp(16px, 3vh, 36px); margin: 0 0 4.5vh; padding: clamp(2px, .45vh, 5px); border: clamp(2px, .35vh, 4px) solid #8d8078; border-color: #a89a90 #6d615b #4a403c #857870; border-radius: 4px; background: #1a0d0a; box-shadow: 0 0 0 2px #1c1210, 0 .6vh 2vh #000; overflow: hidden; }
+#status-progress::-webkit-progress-bar { background: #1a0d0a; }
+#status-progress::-webkit-progress-value { background: linear-gradient(#ff5a3c, #c4160f 45%, #6d0705); }
+#status-progress::-moz-progress-bar { background: linear-gradient(#ff5a3c, #c4160f 45%, #6d0705); }
+#status-notice { margin: 0 2rem 6vh; }
+</style>
+<script>
+// Слова над полоской. Под конец движок занимает браузер на пару секунд, и надпись замирает: поэтому последняя появляется чуть раньше полной полоски.
+document.addEventListener('DOMContentLoaded', () => {
+	const bar = document.getElementById('status-progress'), line = document.createElement('div');
+	line.id = 'zagruzka';
+	bar.before(line);
+	const step = () => {
+		if (!line.isConnected) return;
+		const part = bar.hasAttribute('value') ? bar.value / bar.max : 0;
+		line.textContent = bar.style.display === 'none' ? '' : part < 0.95 ? `Завозим мертвяков: ${Math.floor(part * 100)}%` : 'Толя обувается...';
+		setTimeout(step, 50);
+	};
+	step();
+});
+</script>
+<script>
+// Каждая вкладка держит свою копию файла игрока и при записи стирает чужую, поэтому играет одна.
+// Движок не получает своих файлов, пока вкладка не дождалась очереди: так он и прочтёт уже свежую запись.
+(() => {
+	const get = window.fetch, note = document.createElement('div');
+	note.style.cssText = 'position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:8vw;background:#14100f;color:#efe6cf;font:clamp(18px,3vmin,30px)/1.5 sans-serif;text-align:center;white-space:pre-line';
+	if (/Android|iPhone|iPod/.test(navigator.userAgent) || (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches)) { // телефон: играть нечем, 90 МБ зря не качаем
+		note.textContent = `Bloodyard - игра для компьютера.
+Нужны мышь и клавиатура.
+
+Откройте эту же ссылку на компьютере, лучше в Chrome.`;
+		document.addEventListener('DOMContentLoaded', () => document.body.append(note));
+		window.fetch = () => new Promise(() => {});
+		return;
+	}
+	if (!navigator.locks) return;
+	note.textContent = `Bloodyard уже открыт в другой вкладке.
+Две сразу затёрли бы друг другу опыт и рекорды.
+
+Закройте ту вкладку, и игра начнётся здесь сама.`;
+	const late = setTimeout(() => document.body.append(note), 700); // своя же перезагрузка отпускает очередь не сразу
+	const turn = new Promise((go) => {
+		const start = () => { clearTimeout(late); note.remove(); window.fetch = get; go(); };
+		navigator.locks.request('bloodyard', () => { start(); return new Promise(() => {}); }).catch(start);
+	});
+	window.fetch = (...what) => turn.then(() => get(...what));
+})();
+</script>
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js?v=e9fd494f0ec4"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":113186336,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+

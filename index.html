@@ -2,25 +2,99 @@
 <html lang="en">
 	<head>
 <script>
+globalThis.bloodyardVer = "650f5bb056359e3c1a7bd23a";
+// Загрузка, которой не страшны обрывы: VPN и мобильная связь роняют часть соединений, а браузер сам их не повторяет.
+// Файлы едут кусками по 2 МБ. Кусок, который замолчал, просим снова с того же места. Готовые куски лежат в памяти браузера:
+// обновил страницу - едем дальше, а не с нуля. FILES ставит tools/build_web.sh: из чего файл сложен, размеры и отпечатки кусков.
 (() => {
-	const get = window.fetch, ver = {"index.wasm": "ff9a6dd12862", "index.pck.1": "dc84a3b4e387", "index.pck.2": "5e2af36eb69d", "korch.mp4": "c89e72f8e8cf", "intro.mp4": "3000fa948f9f"}, parts = ["index.pck.1", "index.pck.2"];
-	globalThis.bloodyardVer = parts.map((p) => ver[p]).join(''); // вдвоём играют только одинаковые сборки
-	const one = (what, how) => get.call(window, ver[what] ? what + '?v=' + ver[what] : what, how);
-	window.fetch = (what, how) => what !== 'index.pck' ? one(what, how) : Promise.all(parts.map((p) => one(p, how))).then((all) => {
-		const bad = all.find((r) => !r.ok);
-		if (bad) return bad;
-		const left = all.map((r) => r.body.getReader());
-		return new Response(new ReadableStream({
-			async pull(out) {
-				while (left.length) {
-					const { done, value } = await left[0].read();
-					if (!done) return out.enqueue(value);
-					left.shift();
+	const FILES = {"index.pck": {"parts": [{"name": "index.pck.1", "size": 62914560, "sums": ["fe7d08aab246", "68e51e5f6a12", "877774856394", "40be72008f33", "7ce6cd50711e", "8bd9cbd6e8de", "f41793317eab", "865984c1863d", "97990151886d", "717a09cfe72c", "b0dd4c236016", "0db430a39702", "aa8e1a4fa595", "33464f374309", "6156eb19b9fa", "4cd337e4da15", "06a6c77939c3", "cbfc6cee4ff9", "f6fab4801fa6", "f55a7c99d03e", "b277cc6ad435", "d852fa6a4a71", "8275330c725c", "744e1fdc1624", "b310c9302d29", "e329652bc8b6", "e1d25ce7f462", "7947ba0cad91", "6dec6eb07f3e", "5c09c11124f9"]}, {"name": "index.pck.2", "size": 50274544, "sums": ["7a6d2cc8ca09", "59f040af8e6c", "97abdea2c98a", "372f6b8d3403", "e75f8d6d0199", "f0c2e1d91c72", "01723397cc9d", "f79b470d118f", "8686127d9b6b", "1b27c14d7311", "e049f4a209e9", "c734f0ab58d7", "e5734b7a08b1", "6696ad8f9a27", "ea1d25b5423f", "82a32f2b559a", "8faba53ca3bd", "dbfdc72f664d", "a6a5f6622247", "4ef916a2569e", "add76aeb5d52", "b44548a5735c", "334555c5f5d1", "56b26ffb298d"]}], "type": "application/octet-stream", "last": 0}, "index.wasm": {"parts": [{"name": "index.wasm.gz", "size": 9519862, "sums": ["b793ffceda97", "609ab9f96a2e", "68f5fe0ca687", "d6db07ee1a8a", "a3d1a9f52fb5"]}], "type": "application/wasm", "gzip": true, "last": 0}, "korch.mp4": {"parts": [{"name": "korch.mp4", "size": 1029478, "sums": ["c89e72f8e8cf"]}], "type": "video/mp4", "last": 0}, "intro.mp4": {"parts": [{"name": "intro.mp4", "size": 16049637, "sums": ["f07c0a2815a4", "a9241ecaa1c7", "1b127a98a46f", "b887dab9986e", "37d3dfe65957", "3f6320a1a907", "49a0a560b68c", "65b87aadb474"]}], "type": "video/mp4", "last": 1}}, get = window.fetch, PIECE = 2 * 1024 * 1024, LINES = 5, QUIET = 6000, TRIES = 40;
+	const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+	const here = 'bloodyard ' + new URL('.', location.href).pathname;
+	const key = (p, i) => `${p.name}?v=${p.sums[i]}&at=${i}`;
+	const store = (async () => {
+		const box = await caches.open(here), mine = new Set();
+		for (const f of Object.values(FILES)) for (const p of f.parts) p.sums.forEach((_, i) => mine.add(new URL(key(p, i), location.href).href));
+		for (const q of await box.keys()) if (!mine.has(q.url)) await box.delete(q); // куски прошлых сборок
+		return box;
+	})().catch(() => null); // в частном окне памяти может не быть
+	const sum = async (bytes) => globalThis.crypto?.subtle ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].slice(0, 6).map((b) => b.toString(16).padStart(2, '0')).join('') : null;
+	const good = async (bytes, want) => { const s = await sum(bytes); return s === null || s === want; };
+
+	const grab = async (p, i) => {
+		const from = i * PIECE, all = new Uint8Array(Math.min(PIECE, p.size - from));
+		const box = await store, old = await box?.match(key(p, i)).catch(() => null);
+		if (old) {
+			const bytes = new Uint8Array(await old.arrayBuffer());
+			if (bytes.length === all.length && await good(bytes, p.sums[i])) return bytes;
+		}
+		for (let have = 0, miss = 0; miss < TRIES; miss++) {
+			const stop = new AbortController(), was = have;
+			let late;
+			const alive = () => { clearTimeout(late); late = setTimeout(() => stop.abort(), QUIET); };
+			alive();
+			try {
+				// credentials через раз: у браузера это разные соединения, повтор не сядет на то же зависшее
+				const r = await get.call(window, `${p.name}?v=${p.sums[i]}`, { headers: { Range: `bytes=${from + have}-${from + all.length - 1}` }, signal: stop.signal, cache: 'no-store', credentials: miss % 2 ? 'omit' : 'same-origin' });
+				if (r.status !== 206 && r.status !== 200) throw new Error('HTTP ' + r.status);
+				let skip = r.status === 200 ? from + have : 0; // сервер кусками не умеет и шлёт весь файл
+				const body = r.body.getReader();
+				while (have < all.length) {
+					const { done, value } = await body.read();
+					if (done) break;
+					alive();
+					const piece = value.subarray(Math.min(skip, value.length), Math.min(value.length, skip + all.length - have));
+					skip = Math.max(0, skip - value.length);
+					all.set(piece, have);
+					have += piece.length;
 				}
-				out.close();
+			} catch { /* повторим */ } finally { clearTimeout(late); stop.abort(); }
+			if (have === all.length) {
+				if (await good(all, p.sums[i])) {
+					box?.put(key(p, i), new Response(all.slice())).catch(() => {}); // места нет - и ладно
+					return all;
+				}
+				have = 0; // пришло не то: сайт как раз обновляли
+			} else if (have > was) miss = 0;
+			globalThis.bloodyardRetries = (globalThis.bloodyardRetries ?? 0) + 1;
+			await sleep(Math.min(200 * (miss + 1), 3000));
+		}
+		throw new Error('Не загрузилось: ' + p.name);
+	};
+
+	const queue = [];
+	let busy = 0;
+	const next = () => {
+		while (busy < LINES && queue.length) {
+			const job = queue.shift();
+			busy++;
+			grab(job.p, job.i).then(job.ok, job.no).finally(() => { busy--; next(); });
+		}
+	};
+	const order = (f) => {
+		const jobs = f.parts.flatMap((p) => p.sums.map((_, i) => ({ p, i, last: f.last })));
+		const all = jobs.map((job) => new Promise((ok, no) => { job.ok = ok; job.no = no; }));
+		all.forEach((one) => one.catch(() => {})); // ошибку отдаст поток, когда дойдёт до неё
+		queue.push(...jobs);
+		queue.sort((a, b) => a.last - b.last); // ролик подождёт, сперва игра
+		next();
+		return all;
+	};
+	window.fetch = (what, how) => {
+		const f = Object.hasOwn(FILES, what) ? FILES[what] : null;
+		if (!f || (f.gzip && !globalThis.DecompressionStream)) return get.call(window, what, how);
+		const all = order(f);
+		let n = 0;
+		let body = new ReadableStream({
+			async pull(out) {
+				if (n === all.length) return out.close();
+				const bytes = await all[n];
+				all[n++] = null;
+				out.enqueue(bytes);
 			},
-		}), { headers: { 'Content-Type': 'application/octet-stream' } });
-	});
+		});
+		if (f.gzip) body = body.pipeThrough(new DecompressionStream('gzip'));
+		return Promise.resolve(new Response(body, { headers: { 'Content-Type': f.type } }));
+	};
 })();
 </script>
 		<meta charset="utf-8">
@@ -193,7 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		<script src="index.js?v=e9fd494f0ec4"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":113186336,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":113189104,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

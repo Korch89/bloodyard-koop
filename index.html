@@ -2,13 +2,13 @@
 <html lang="en">
 	<head>
 <script>
-globalThis.bloodyardVer = "9a0a9d11a56017738fd6d61f66df97a3fe60";
-globalThis.bloodyardBuild = "26.12.2026 14:40, 6a7bacf \u0441 \u043f\u0440\u0430\u0432\u043a\u0430\u043c\u0438";
+globalThis.bloodyardVer = "64e9d2e43c8b125b1c403cb6";
+globalThis.bloodyardBuild = "26.12.2026 20:30, e695876";
 // Загрузка, которой не страшны обрывы: VPN и мобильная связь роняют часть соединений, а браузер сам их не повторяет.
 // Файлы едут кусками по 2 МБ. Кусок, который замолчал, просим снова с того же места. Готовые куски лежат в памяти браузера:
 // обновил страницу - едем дальше, а не с нуля. FILES ставит tools/build_web.sh: из чего файл сложен, размеры и отпечатки кусков.
 (() => {
-	const FILES = {"index.pck": {"parts": [{"name": "index.pck.1", "size": 62914560, "sums": ["6c33d16a4434", "359901d425f1", "51067cc95ce0", "daaacc44ad05", "d5db139321e9", "ad3b6adfdac3", "74423ee7f378", "8387a29b605c", "048db69b535a", "aad15c6da588", "e53fbfc4dfbd", "9b6b086726a4", "4ae373d43586", "1ee74bacb89c", "c237cdcbb30d", "8a9852439538", "05210bdc8e80", "2517b71ac567", "420f0a208a24", "869897d1d541", "13a0a07dd09d", "ad2b1df1b369", "b9cc0e8cc982", "05342eee906f", "ba1fb7d5db64", "0daafc78f57a", "a660c836406f", "d87a6a04bd46", "a3ea0e7e1b83", "a78bfa30ce9e"]}, {"name": "index.pck.2", "size": 62914560, "sums": ["39204215079b", "8b84444abee0", "f03ee066dbb5", "b6a6f9042f1e", "4ec9947d83a3", "e0c38c7a687c", "c14fed767f0a", "de0a0373a32d", "e25027556c83", "e5e8d56345c3", "e071d6ef8054", "fa0ae4205d0b", "c1c23de30283", "71bebaf391d4", "be6aabdee622", "da90a6c52c88", "94f0aa128e92", "6be392d5b0b1", "6a086dd36faa", "37114f7af968", "6c036c60af2e", "b8b70829f4a1", "ac72fe0abdc7", "92ef52c975d9", "96e2745a5ab7", "789536f6dd47", "d8ebf8e8ab7e", "76a3f7704670", "0fbf6b4b7a6f", "6690be0a40f5"]}, {"name": "index.pck.3", "size": 2901196, "sums": ["46f23acfe121", "43c47610eba3"]}], "type": "application/octet-stream", "last": 0}, "index.wasm": {"parts": [{"name": "index.wasm.gz", "size": 9519862, "sums": ["b793ffceda97", "609ab9f96a2e", "68f5fe0ca687", "d6db07ee1a8a", "a3d1a9f52fb5"]}], "type": "application/wasm", "gzip": true, "last": 0}, "korch.mp4": {"parts": [{"name": "korch.mp4", "size": 1029478, "sums": ["c89e72f8e8cf"]}], "type": "video/mp4", "last": 0}, "intro.mp4": {"parts": [{"name": "intro.mp4", "size": 16440883, "sums": ["47e44cd3fc61", "ebc292d298a0", "61c13329a63d", "b9b35d4fefaa", "ab30aaf948d0", "25ba08f6f6bf", "abb7be1cb3e1", "441aa6ccbdc1"]}], "type": "video/mp4", "last": 1}}, get = window.fetch, PIECE = 2 * 1024 * 1024, LINES = 5, QUIET = 6000, TRIES = 40;
+	const FILES = {"index.pck": {"parts": [{"name": "index.pck.1", "size": 62914560, "sums": ["465f0bd91b2f", "8eea4d7c50fa", "594d58106ab4", "841494005a22", "1ee1c35c355d", "4aea5b7e2714", "dff9e749497f", "629e7cc09357", "3a34a67b10ad", "5516b13280f0", "6195ef6c7363", "b64e2c12619f", "94644d7eb8f9", "8fee96a74728", "fe3a2f06de1d", "5de2f0e85b3d", "31f98e398773", "51e8099b851d", "3c84b053a0b9", "14760392870d", "49b34a15d699", "cc7887c3e921", "09afddb0d92c", "0a0028f5f4d7", "8ddefb8683d7", "6572a6c35652", "bc5312d5701c", "a31114b8dc5a", "ef8512b2a713", "f8b62886f5d1"]}, {"name": "index.pck.2", "size": 48257772, "sums": ["4183f1e6c051", "34bf6202fdb4", "e4caeb4ea9a8", "0a9c63798aef", "fcb670162642", "d7abef14a07b", "422749c33df1", "167d19d1e793", "6240614342bb", "1e99a2bc4f80", "96f8bbabedd5", "1c9acf48e337", "1295e8634058", "0726a8498485", "dfc12e38badf", "bf3a99aa94e2", "aef8edf7034b", "931d6a295a42", "518dc2a436d2", "94dd282c6f49", "c42529890e72", "9b7fabf483da", "f381a2fbe278", "c97d7ed8abcb"]}], "type": "application/octet-stream", "last": 0}, "index.wasm": {"parts": [{"name": "index.wasm.gz", "size": 9519862, "sums": ["b793ffceda97", "609ab9f96a2e", "68f5fe0ca687", "d6db07ee1a8a", "a3d1a9f52fb5"]}], "type": "application/wasm", "gzip": true, "last": 0}, "korch.mp4": {"parts": [{"name": "korch.mp4", "size": 1029478, "sums": ["c89e72f8e8cf"]}], "type": "video/mp4", "last": 0}, "intro.mp4": {"parts": [{"name": "intro.mp4", "size": 16440883, "sums": ["47e44cd3fc61", "ebc292d298a0", "61c13329a63d", "b9b35d4fefaa", "ab30aaf948d0", "25ba08f6f6bf", "abb7be1cb3e1", "441aa6ccbdc1"]}], "type": "video/mp4", "last": 1}}, get = window.fetch, PIECE = 2 * 1024 * 1024, LINES = 5, QUIET = 6000, TRIES = 40;
 	const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 	const here = 'bloodyard ' + new URL('.', location.href).pathname;
 	const key = (p, i) => `${p.name}?v=${p.sums[i]}&at=${i}`;
@@ -102,7 +102,7 @@ globalThis.bloodyardBuild = "26.12.2026 14:40, 6a7bacf \u0441 \u043f\u0440\u0430
 // Запись забега: картинка, звук игры и голос в одном файле. Файл остаётся у игрока, никуда не уходит. Кнопки - view/zapis_view.gd.
 // Стоит в head до движка: выход звука ловим, когда движок подключает его к колонкам.
 (() => {
-	const RATE = 3e6, HIGH = 720, STEP = 30, MOST = 30 * 60, GAME = 0.45; // бит в секунду, строк, мс между кадрами, секунд самое большее, громкость игры рядом с голосом
+	const RATE = 3e6, HIGH = 720, STEP = 30, MOST = 30 * 60, GAME = 0.15; // бит в секунду, строк, мс между кадрами, секунд самое большее, громкость игры рядом с голосом
 	const KINDS = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
 	const outs = new Map(); // узел, который играет в колонки -> его звуковой мир
 	const plug = AudioNode.prototype.connect, pull = AudioNode.prototype.disconnect;
@@ -391,7 +391,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		<script src="index.js?v=e9fd494f0ec4"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":128730316,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":111172332,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

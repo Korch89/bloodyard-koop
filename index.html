@@ -2,12 +2,13 @@
 <html lang="en">
 	<head>
 <script>
-globalThis.bloodyardVer = "5784445fcf566c4db2e53aa2";
+globalThis.bloodyardVer = "feef1311ff00571e5f7348d7";
+globalThis.bloodyardBuild = "26.12.2026 13:14, 6d32d41";
 // Загрузка, которой не страшны обрывы: VPN и мобильная связь роняют часть соединений, а браузер сам их не повторяет.
 // Файлы едут кусками по 2 МБ. Кусок, который замолчал, просим снова с того же места. Готовые куски лежат в памяти браузера:
 // обновил страницу - едем дальше, а не с нуля. FILES ставит tools/build_web.sh: из чего файл сложен, размеры и отпечатки кусков.
 (() => {
-	const FILES = {"index.pck": {"parts": [{"name": "index.pck.1", "size": 62914560, "sums": ["10c1939b48f2", "02481624ebd5", "60fe41e66886", "214a0ef6ce6c", "44881bf1a8ab", "beda9b0131d1", "a4734087b4fa", "c6cee07e6321", "2a419a04dfc9", "8de7519b72a0", "ca8bea74b1eb", "7f3f7c3bbfcc", "8bdd0b21e489", "aa0da904481c", "ccbf0d58ae39", "6d56482a07b8", "bf45b6975886", "c93884e5f36c", "ac30bec3a4ae", "98a8f5de4014", "00f35c90033e", "bd45839513e4", "b06408f85637", "4cd7a7b98b36", "51ed2af39607", "4df700cb92e8", "a996a39c1ff7", "f99c95348520", "86bddc0f3ea7", "befe8eecc5c7"]}, {"name": "index.pck.2", "size": 51070056, "sums": ["f73f540cfe67", "42e14b5fcd90", "c4d161fbbdaa", "13c685977ed3", "8ecbbfba493b", "a31d92f11828", "00101bc4a351", "cc7756f9344b", "81581530f0f7", "03fd68f88eee", "4afeaf77fbd3", "e576be95def6", "684404ba5fa5", "7d98c14ff2ca", "2ec12d1cbd1e", "1a02a1524dda", "419d1abacd8c", "a5aaa4a402e7", "b070b2899ca0", "8aa683fe1f2a", "b4040f338a9b", "f6912534d872", "5bc83e63adb7", "60d9a52aa72b", "5653bbbddfba"]}], "type": "application/octet-stream", "last": 0}, "index.wasm": {"parts": [{"name": "index.wasm.gz", "size": 9519862, "sums": ["b793ffceda97", "609ab9f96a2e", "68f5fe0ca687", "d6db07ee1a8a", "a3d1a9f52fb5"]}], "type": "application/wasm", "gzip": true, "last": 0}, "korch.mp4": {"parts": [{"name": "korch.mp4", "size": 1029478, "sums": ["c89e72f8e8cf"]}], "type": "video/mp4", "last": 0}, "intro.mp4": {"parts": [{"name": "intro.mp4", "size": 16440883, "sums": ["47e44cd3fc61", "ebc292d298a0", "61c13329a63d", "b9b35d4fefaa", "ab30aaf948d0", "25ba08f6f6bf", "abb7be1cb3e1", "441aa6ccbdc1"]}], "type": "video/mp4", "last": 1}}, get = window.fetch, PIECE = 2 * 1024 * 1024, LINES = 5, QUIET = 6000, TRIES = 40;
+	const FILES = {"index.pck": {"parts": [{"name": "index.pck.1", "size": 62914560, "sums": ["25d1fd175a2c", "359901d425f1", "51067cc95ce0", "daaacc44ad05", "d5db139321e9", "ad3b6adfdac3", "74423ee7f378", "8387a29b605c", "048db69b535a", "aad15c6da588", "e53fbfc4dfbd", "9b6b086726a4", "9816a48807f6", "74ef9884556d", "5949852afdd7", "472070f39666", "a3cfe9c6da19", "cd1324725597", "fd112ab22dc2", "0e0d484729e4", "9f5d6bda9142", "fbf208c06db6", "cf88bde3b77d", "9ed0f4895844", "56a60f62888c", "ec1a3d327cd3", "e15dfe89cbc5", "28caf48881cf", "527311d824c0", "37ea836f96b5"]}, {"name": "index.pck.2", "size": 58004488, "sums": ["28f98fc63e6e", "1839b36156bb", "f97d1f6593bb", "8609c7a38170", "ee908d16af9e", "54797540a99b", "1338c725fc3e", "d55a69ab51af", "3027eed01e28", "3de416402b5f", "06bc94d4427a", "866eedd5b02a", "9826f4d5ef9b", "53a81b42e0bc", "729a0eb17734", "e10edfbbc2ef", "50be96011745", "34e8b5a64e20", "879fdb87ed01", "ec107ba07f9f", "514652dc430e", "db79684a78f7", "1a5b5db28875", "9f3aad4e7a57", "66a76bfb88e7", "43d54b81cbda", "163596a191ae", "0cdc9a726e85"]}], "type": "application/octet-stream", "last": 0}, "index.wasm": {"parts": [{"name": "index.wasm.gz", "size": 9519862, "sums": ["b793ffceda97", "609ab9f96a2e", "68f5fe0ca687", "d6db07ee1a8a", "a3d1a9f52fb5"]}], "type": "application/wasm", "gzip": true, "last": 0}, "korch.mp4": {"parts": [{"name": "korch.mp4", "size": 1029478, "sums": ["c89e72f8e8cf"]}], "type": "video/mp4", "last": 0}, "intro.mp4": {"parts": [{"name": "intro.mp4", "size": 16440883, "sums": ["47e44cd3fc61", "ebc292d298a0", "61c13329a63d", "b9b35d4fefaa", "ab30aaf948d0", "25ba08f6f6bf", "abb7be1cb3e1", "441aa6ccbdc1"]}], "type": "video/mp4", "last": 1}}, get = window.fetch, PIECE = 2 * 1024 * 1024, LINES = 5, QUIET = 6000, TRIES = 40;
 	const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 	const here = 'bloodyard ' + new URL('.', location.href).pathname;
 	const key = (p, i) => `${p.name}?v=${p.sums[i]}&at=${i}`;
@@ -95,6 +96,129 @@ globalThis.bloodyardVer = "5784445fcf566c4db2e53aa2";
 		if (f.gzip) body = body.pipeThrough(new DecompressionStream('gzip'));
 		return Promise.resolve(new Response(body, { headers: { 'Content-Type': f.type } }));
 	};
+})();
+</script>
+<script>
+// Запись забега: картинка, звук игры и голос в одном файле. Файл остаётся у игрока, никуда не уходит. Кнопки - view/zapis_view.gd.
+// Стоит в head до движка: выход звука ловим, когда движок подключает его к колонкам.
+(() => {
+	const RATE = 3e6, HIGH = 720, STEP = 30, MOST = 30 * 60, GAME = 0.45; // бит в секунду, строк, мс между кадрами, секунд самое большее, громкость игры рядом с голосом
+	const KINDS = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+	const outs = new Map(); // узел, который играет в колонки -> его звуковой мир
+	const plug = AudioNode.prototype.connect, pull = AudioNode.prototype.disconnect;
+	let tape = null; // идёт запись
+	AudioNode.prototype.connect = function (to, ...rest) {
+		if (to instanceof AudioDestinationNode && !(this.context instanceof OfflineAudioContext)) {
+			outs.set(this, this.context);
+			if (tape?.ctx === this.context) plug.call(this, tape.game);
+		}
+		return plug.call(this, to, ...rest);
+	};
+	AudioNode.prototype.disconnect = function (to, ...rest) {
+		if (to === undefined || to instanceof AudioDestinationNode) {
+			if (to !== undefined && outs.has(this) && tape?.ctx === this.context) try { pull.call(this, tape.game); } catch {}
+			outs.delete(this);
+		}
+		return to === undefined ? pull.call(this) : pull.call(this, to, ...rest);
+	};
+	const kind = () => KINDS.find((k) => MediaRecorder.isTypeSupported(k));
+	const stay = (e) => { e.preventDefault(); e.returnValue = ''; };
+
+	const z = globalThis.bloodyardZapis = {
+		state: '', // ask - ждём ответа про микрофон, on - пишем, save - дописываем, done - файл отдан, fail - не вышло
+		mic: '', // on, denied, none, lost - отключился посреди записи
+		file: '', size: 0, full: false,
+		can: () => !!(globalThis.MediaRecorder && HTMLCanvasElement.prototype.captureStream && kind()),
+		seconds: () => tape ? Math.floor((performance.now() - tape.from) / 1000) : 0,
+		note: (text) => { if (tape) tape.note = text; },
+
+		async start(name) {
+			if (z.state === 'ask' || z.state === 'on' || z.state === 'save') return;
+			z.state = 'ask'; z.full = false;
+			let voice = null;
+			try {
+				voice = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); // звук колонок из голоса вычитает браузер
+				z.mic = 'on';
+				voice.getAudioTracks()[0].onended = () => { z.mic = 'lost'; if (tape?.game) tape.game.gain.value = 1; }; // сами останавливаем - события нет
+			} catch (e) { z.mic = e?.name === 'NotAllowedError' ? 'denied' : 'none'; }
+			try { begin(name, voice); } catch (e) {
+				console.error('Zapis', e);
+				voice?.getTracks().forEach((t) => t.stop());
+				finish(); z.state = 'fail';
+			}
+		},
+
+		// Зовёт игра сразу после отрисовки: позже холст уже пуст. Свой холст, потому что размер кадра посреди записи менять нельзя.
+		grab() {
+			if (!tape || z.state !== 'on') return;
+			const now = performance.now();
+			if (now - tape.last < STEP) return;
+			tape.last = now;
+			const { page, pen, note } = tape, c = document.getElementById('canvas');
+			if (!c.width || !c.height) return;
+			const k = Math.min(page.width / c.width, page.height / c.height), w = Math.round(c.width * k), h = Math.round(c.height * k);
+			if (w < page.width || h < page.height) { pen.fillStyle = '#000'; pen.fillRect(0, 0, page.width, page.height); }
+			pen.drawImage(c, (page.width - w) >> 1, (page.height - h) >> 1, w, h);
+			pen.fillStyle = 'rgba(0,0,0,.6)'; pen.fillText(note, 9, page.height - 7);
+			pen.fillStyle = 'rgba(255,255,255,.75)'; pen.fillText(note, 8, page.height - 8);
+			if (now - tape.from > MOST * 1000) { z.full = true; z.stop(); }
+		},
+
+		stop() {
+			if (!tape || z.state !== 'on') return;
+			z.state = 'save';
+			if (tape.rec.state === 'inactive') give(); else tape.rec.stop();
+		},
+	};
+
+	function begin(name, voice) {
+		const c = document.getElementById('canvas'), page = document.createElement('canvas');
+		page.height = HIGH; page.width = Math.min(1720, Math.max(960, Math.round(HIGH * c.width / c.height / 2) * 2));
+		const pen = page.getContext('2d', { alpha: false });
+		pen.font = '14px sans-serif';
+		const see = page.captureStream(), type = kind();
+		const ctx = [...new Set(outs.values())].find((x) => x.state === 'running') ?? [...outs.values()][0];
+		tape = { page, pen, note: '', last: 0, from: performance.now(), voice, ctx, parts: [], name, see };
+		if (ctx) {
+			const mix = ctx.createMediaStreamDestination();
+			tape.game = ctx.createGain();
+			tape.game.gain.value = voice ? GAME : 1;
+			plug.call(tape.game, mix);
+			for (const [node, of] of outs) if (of === ctx) plug.call(node, tape.game);
+			if (voice) try { tape.said = ctx.createMediaStreamSource(voice); plug.call(tape.said, mix); } catch (e) { console.error('Zapis mic', e); z.mic = 'none'; tape.game.gain.value = 1; }
+			see.addTrack(mix.stream.getAudioTracks()[0]);
+		} else if (voice) see.addTrack(voice.getAudioTracks()[0]);
+		const rec = tape.rec = new MediaRecorder(see, { mimeType: type, videoBitsPerSecond: RATE, audioBitsPerSecond: 128000 });
+		rec.ondataavailable = (e) => { if (e.data.size) tape?.parts.push(e.data); };
+		rec.onstop = give; // и когда браузер оборвал запись сам: отдаём, что успели
+		rec.onerror = (e) => console.error('Zapis', e.error ?? e);
+		rec.start(2000);
+		addEventListener('beforeunload', stay);
+		z.state = 'on';
+	}
+
+	function give() {
+		if (!tape) return;
+		const type = tape.rec.mimeType.split(';')[0], all = new Blob(tape.parts, { type }), name = tape.name + (type.endsWith('mp4') ? '.mp4' : '.webm');
+		finish();
+		if (!all.size) { z.state = 'fail'; return; }
+		const link = URL.createObjectURL(all);
+		const a = document.createElement('a');
+		a.href = link; a.download = name; a.style.display = 'none';
+		document.body.append(a); a.click(); a.remove();
+		setTimeout(() => URL.revokeObjectURL(link), 60000); // длинная запись - сотни мегабайт
+		z.file = name; z.size = all.size; z.state = 'done';
+	}
+
+	function finish() {
+		removeEventListener('beforeunload', stay);
+		if (!tape) return;
+		const t = tape; tape = null;
+		if (t.game) for (const [node, of] of outs) if (of === t.ctx) try { pull.call(node, t.game); } catch {}
+		try { t.said && pull.call(t.said); t.game && pull.call(t.game); } catch {}
+		t.voice?.getTracks().forEach((x) => x.stop()); // огонёк микрофона гаснет
+		t.see.getTracks().forEach((x) => x.stop());
+	}
 })();
 </script>
 		<meta charset="utf-8">
@@ -267,7 +391,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		<script src="index.js?v=e9fd494f0ec4"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":113984616,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":120919048,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
